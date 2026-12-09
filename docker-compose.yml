@@ -1,0 +1,68 @@
+name: websentry
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    image: websentry/app:1.0.0
+    container_name: websentry-api
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers"]
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    volumes:
+      - data:/data
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      DATA_DIR: /data
+      DATABASE_URL: sqlite:////data/webmonitor.db
+      WEB_PORT: 8080
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    # 容器运行日志（stdout/stderr）轮转容量：单文件 1GB × 保留 10 份 = 最多 10GB/容器。
+    # 业务数据不在这里，而是存于 SQLite 数据卷 /data/webmonitor.db，无此上限。
+    # 可用 .env 中 LOG_MAX_SIZE / LOG_MAX_FILE 覆盖。
+    logging:
+      driver: json-file
+      options:
+        max-size: "${LOG_MAX_SIZE:-1g}"
+        max-file: "${LOG_MAX_FILE:-10}"
+
+  worker:
+    image: websentry/app:1.0.0
+    container_name: websentry-worker
+    command: ["python", "worker.py"]
+    volumes:
+      - data:/data
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      DATA_DIR: /data
+      DATABASE_URL: sqlite:////data/webmonitor.db
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    # 镜像内置 HEALTHCHECK 探测 8080 端口，仅适用于 api；worker 不监听该端口
+    healthcheck:
+      disable: true
+    # 同 api：运行日志最多 10GB/容器，可用 LOG_MAX_SIZE / LOG_MAX_FILE 覆盖
+    logging:
+      driver: json-file
+      options:
+        max-size: "${LOG_MAX_SIZE:-1g}"
+        max-file: "${LOG_MAX_FILE:-10}"
+
+volumes:
+  data:
+    name: websentry-data

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>WebSentry · 网站安全监测平台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="login-view" class="login-view hidden">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">WS</div>
+      <div>
+        <h1>WebSentry</h1>
+        <p>网站安全监测平台</p>
+      </div>
+    </div>
+    <form id="login-form">
+      <label>账号<input id="login-user" autocomplete="username" value="admin" required></label>
+      <label>密码<input id="login-pass" type="password" autocomplete="current-password" required></label>
+      <div class="login-error" id="login-error"></div>
+      <button class="btn primary block" type="submit">登录控制台</button>
+    </form>
+    <p class="login-foot">仅限监测已获授权的自有资产 · 未授权探测属违法行为</p>
+  </div>
+</div>
+
+<div id="app-view" class="app-shell hidden">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="brand-mark small">WS</div>
+      <div class="brand-text"><strong>WebSentry</strong><span>网站安全监测</span></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sidebar-foot">
+      <div class="worker-dot" id="worker-dot"></div>
+      <span id="worker-text">监测引擎状态检测中</span>
+    </div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="crumb"><span id="page-title">仪表盘</span><span id="page-sub" class="muted"></span></div>
+      <div class="top-actions">
+        <button class="btn ghost" id="btn-refresh">刷新</button>
+        <button class="btn ghost" id="btn-checkall">全量立即检测</button>
+        <div class="user-chip"><span id="user-name">admin</span><button class="link" id="btn-logout">退出</button></div>
+      </div>
+    </header>
+    <main id="page" class="page"></main>
+  </div>
+</div>
+
+<div id="modal-root" class="modal-root hidden"></div>
+<div id="toast-root" class="toast-root"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

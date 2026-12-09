@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSentry 网站安全监测平台 · 用户手册</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --panel:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e9f0; --brand:#2563eb; --brand-soft:#eff6ff;
+    --ok:#059669; --warn:#d97706; --danger:#dc2626; --shadow:0 1px 3px rgba(16,24,40,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  a{color:var(--brand);text-decoration:none}
+  .layout{display:flex;max-width:1320px;margin:0 auto;gap:28px;padding:28px 22px 80px}
+  .side{width:250px;flex:0 0 250px;position:sticky;top:24px;align-self:flex-start;
+        background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+  .side h4{margin:0 0 10px;font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  .side a{display:block;padding:5px 9px;border-radius:6px;color:#374151;font-size:13.5px}
+  .side a:hover{background:var(--brand-soft);color:var(--brand)}
+  .side a.sub{padding-left:22px;font-size:12.5px;color:var(--muted)}
+  main{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);
+       border-radius:12px;padding:38px 44px;box-shadow:var(--shadow)}
+  h1{font-size:30px;line-height:1.35;margin:0 0 6px}
+  h2{font-size:22px;margin:42px 0 14px;padding-top:12px;border-top:1px solid var(--line)}
+  h3{font-size:17px;margin:26px 0 8px}
+  h4{font-size:15px;margin:18px 0 6px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:4px 0}
+  code{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:1px 5px;
+       font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#0f172a}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:14px 18px;overflow:auto;
+      font:12.5px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+  pre code{background:none;border:0;color:inherit;padding:0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+  th{background:#f8fafc;font-weight:600;white-space:nowrap}
+  .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:600}
+  .t-blue{background:#dbeafe;color:#1d4ed8}.t-green{background:#d1fae5;color:#047857}
+  .t-orange{background:#fef3c7;color:#b45309}.t-red{background:#fee2e2;color:#b91c1c}
+  .t-gray{background:#f1f5f9;color:#475569}
+  .note,.warn,.danger{border-left:4px solid var(--brand);background:var(--brand-soft);
+       padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}
+  .warn{border-color:var(--warn);background:#fffbeb}
+  .danger{border-color:var(--danger);background:#fef2f2}
+  .meta{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+  .card{border:1px solid var(--line);border-radius:9px;padding:14px 16px;background:#fff}
+  .card b{display:block;margin-bottom:4px;color:#111827}
+  .steps{counter-reset:s;list-style:none;margin-left:0}
+  .steps li{position:relative;padding-left:34px;margin:9px 0}
+  .steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;
+      width:23px;height:23px;border-radius:50%;background:var(--brand);color:#fff;
+      font-size:12px;text-align:center;line-height:23px;font-weight:700}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+  .badge{display:inline-block;background:#eef2ff;color:#4338ca;border-radius:6px;
+         padding:3px 9px;font-size:12px;font-weight:600}
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  @media print{
+    body{background:#fff}.layout{display:block;padding:0;max-width:none}
+    .side{display:none}main{border:0;box-shadow:none;padding:0}
+    h2{page-break-after:avoid}table{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="side">
+  <h4>目录</h4>
+  <a href="#start">1. 快速开始</a>
+  <a href="#concept">2. 平台与合规边界</a>
+  <a href="#role">3. 角色与权限</a>
+  <a href="#dashboard">4. 仪表盘</a>
+  <a href="#sites">5. 站点资产</a>
+  <a href="#crawl" class="sub">5.1 多级页面爬虫</a>
+  <a href="#vulnscan" class="sub">5.2 Web 漏洞探测</a>
+  <a href="#results">6. 检测记录</a>
+  <a href="#events">7. 告警中心</a>
+  <a href="#channels">8. 通知渠道</a>
+  <a href="#reports">9. 统计报表</a>
+  <a href="#settings">10. 系统设置</a>
+  <a href="#tenants">11. 租户管理</a>
+  <a href="#vulnlib">12. 漏洞库</a>
+  <a href="#accounts">13. 账号与审计</a>
+  <a href="#ops">14. 部署与运维</a>
+  <a href="#faq">15. 常见问题</a>
+  <a href="#appendix">16. 附录</a>
+</aside>
+
+<main>
+<div class="top">
+  <div>
+    <h1>WebSentry 网站安全监测平台</h1>
+    <p class="meta">用户手册 · 对应线上版本 v1.0.0（含受限爬虫、漏洞探测、多租户 SaaS、综合分析报告）</p>
+  </div>
+  <span class="badge">控制台：http://192.168.0.110:8080</span>
+</div>
+
+<div class="note">
+  <b>阅读提示：</b>本手册按"登录 → 建站 → 看结果 → 处理告警 → 配置与运维"的实际使用顺序编写。
+  所有页面入口均在左侧导航栏；带 <span class="tag t-blue">管理员</span> 标记的模块仅平台管理员可见。
+</div>
+
+<h2 id="start">1. 快速开始</h2>
+<ol class="steps">
+  <li>浏览器打开 <code>http://192.168.0.110:8080</code>，使用管理员账号 <code>admin</code> 登录。
+      初始口令保存在目标机 <code>~/websentry/.env</code>（权限 600），登录后请立即在「账号与审计」修改。</li>
+  <li>进入「站点资产」，点击「+ 新增站点」，填写站点名称、URL，并勾选"我确认已获得该站点的监测授权"。</li>
+  <li>选择需要的监测项（可用性、内容安全、证书、DNS、安全头等）。如需多级页面或漏洞探测，勾选对应开关。</li>
+  <li>点击「立即检测」，约 3–10 秒后到「检测记录」查看结果；平台每 20 秒自动把新站点纳入定时调度。</li>
+  <li>在「通知渠道」页配置 Webhook 或邮件，点击「测试」确认可送达。</li>
+</ol>
+<div class="warn">
+  <b>合规前提：</b>只允许添加你拥有所有权或已获得书面授权的站点。平台仅做只读探测，不提供漏洞利用、口令爆破等能力。
+</div>
+
+<h2 id="concept">2. 平台与合规边界</h2>
+<p>WebSentry 是一套 Docker 一键部署的网站安全监测平台，由 <code>api</code>（Web 控制台 + REST API）与
+<code>worker</code>（定时监测引擎）两个容器组成，共享 SQLite 数据卷。核心能力：</p>
+<div class="grid">
+  <div class="card"><b>可用性监测</b>HTTP 状态码、响应时间、跳转链、关键字、连续失败阈值。</div>
+  <div class="card"><b>内容安全</b>篡改基线、暗链/隐藏外链、挂马脚本特征、敏感词。</div>
+  <div class="card"><b>基础设施</b>SSL 证书有效期与域名匹配、DNS 解析基线、端口连通性。</div>
+  <div class="card"><b>暴露面与安全基线</b>敏感文件探测（双开关）、安全响应头、版本泄露、Cookie 属性。</div>
+  <div class="card"><b>受限站内爬虫</b>同站 BFS 发现，深度/页数/robots/白名单/速率均可控，逐页基线。</div>
+  <div class="card"><b>Web 漏洞探测</b>被动指纹识别 + 官方 OSV 漏洞库匹配，只读、不发送攻击载荷。</div>
+  <div class="card"><b>告警与通知</b>分级、去重、恢复通知，支持邮件/企微/钉钉/飞书/通用 Webhook。</div>
+  <div class="card"><b>多租户 SaaS</b>租户间数据完全隔离，管理员可统一管理全部租户与站点。</div>
+</div>
+<h3>明确不做的事</h3>
+<ul>
+  <li>不做 SQL 注入、XSS 等攻击载荷注入；不对口令进行爆破；不利用漏洞。</li>
+  <li>不对未授权资产发起探测；添加站点必须勾选授权确认。</li>
+  <li>端口检查只探测你在站点中显式填写的端口，不做全网端口扫描。</li>
+</ul>
+
+<h2 id="role">3. 角色与权限</h2>
+<table>
+  <thead><tr><th>模块</th><th>平台管理员 <span class="tag t-blue">admin</span></th><th>租户管理员</th><th>普通成员</th></tr></thead>
+  <tbody>
+    <tr><td>仪表盘 / 站点 / 检测记录 / 告警 / 报表</td><td>全部租户</td><td>本租户</td><td>本租户</td></tr>
+    <tr><td>通知渠道 / 系统设置</td><td>全局 + 可指定租户</td><td>本租户</td><td>本租户</td></tr>
+    <tr><td>漏洞库查看 / 手动更新</td><td>查看 + 更新</td><td>查看</td><td>查看</td></tr>
+    <tr><td>账号管理</td><td>全部</td><td>本租户</td><td><span class="tag t-red">不可访问（403）</span></td></tr>
+    <tr><td>操作审计日志</td><td>全部</td><td><span class="tag t-red">不可访问（403）</span></td><td><span class="tag t-red">不可访问（403）</span></td></tr>
+    <tr><td>租户管理</td><td>创建/编辑/停用/删除</td><td><span class="tag t-gray">不可见</span></td><td><span class="tag t-gray">不可见</span></td></tr>
+  </tbody>
+</table>
+<p>普通成员登录后在左侧导航看不到账号管理入口；即使手动输入页面地址，前端会拦截，后端接口也返回 403。
+租户管理员可见「账号管理」，但<b>审计日志仅平台管理员可见</b>，租户下任何角色直接调用审计接口都会返回 403。
+租户停用后，该租户所有账号的令牌立即失效（403）。</p>
+
+<h2 id="dashboard">4. 仪表盘</h2>
+<p>默认首页，用于快速掌握整体态势：</p>
+<ul>
+  <li><b>顶部指标卡</b>：站点总数/启用数、异常站点数、今日可用率、平均响应、24 小时检测次数、未处理告警数、证书即将到期数、worker 心跳状态。</li>
+  <li><b>站点健康表</b>：逐站点的可用率、平均延迟、最近检测时间与状态。</li>
+  <li><b>最近告警</b>：展示最新 8 条事件，点击「查看全部」进入告警中心。</li>
+  <li><b>7 日趋势</b>：可用率与响应时间的每日聚合（在「统计报表」中查看完整趋势）。</li>
+</ul>
+<div class="note">worker 心跳显示"监测引擎运行中"表示定时调度正常；若显示未就绪，请检查 worker 容器（见第 14 节）。</div>
+
+<h2 id="sites">5. 站点资产</h2>
+<h3>5.1 新增与编辑站点</h3>
+<p>点击「+ 新增站点」，主要字段如下：</p>
+<table>
+  <thead><tr><th>字段</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>站点名称 / URL / 分组 / 标签 / 责任人</td><td>资产的基本信息与归类，URL 必须以 http:// 或 https:// 开头。</td></tr>
+    <tr><td>监测周期（秒）</td><td>最小 30 秒，默认 300 秒。修改后引擎最多 20 秒对齐新周期。</td></tr>
+    <tr><td>超时（秒）/ 期望状态码 / 期望关键字</td><td>可用性判定依据；关键字未命中会判为异常。</td></tr>
+    <tr><td>入口路径（逗号分隔）</td><td>监测起点，默认 <code>/</code>。开启爬虫后作为爬虫入口。</td></tr>
+    <tr><td>监测端口 / 外链白名单域名 / 站点敏感词</td><td>分别用于端口连通性、暗链外链判定、站点专属敏感词命中。</td></tr>
+    <tr><td>监测项复选框</td><td>可用性、内容安全、SSL证书、DNS、安全基线、端口、敏感文件、Web 漏洞探测。</td></tr>
+    <tr><td>授权确认</td><td>必须勾选，否则无法保存。这是平台合规的硬性要求。</td></tr>
+    <tr><td>启用监测</td><td>停用后不再进入定时调度，但历史数据保留。</td></tr>
+  </tbody>
+</table>
+<h3>常用操作</h3>
+<ul>
+  <li><b>立即检测</b>：提交一次临时检测任务，结果约 3–10 秒后出现。</li>
+  <li><b>详情</b>：查看站点配置、最近 30 条检查项；爬虫模式下可点「查看逐页基线」。</li>
+  <li><b>重置全部基线</b>：页面改版或误报后使用，下次检测重新建立基线（会同时清除内容基线、DNS/端口基线与逐页基线）。</li>
+  <li><b>仅重置 DNS 基线</b>：CDN 站点更换节点后使用，只清除 DNS 基线，<b>不影响内容基线与逐页基线</b>；下次检测以当前解析结果重建，并自动关闭该站点历史 DNS 告警。</li>
+  <li><b>停用/启用、编辑、删除</b>：删除站点会同时删除其检测记录、告警、统计与逐页基线。</li>
+</ul>
+
+<h3 id="crawl">5.1 多级页面爬虫（可选）</h3>
+<p>默认只监测入口页。需要覆盖多级页面时，在站点表单的「受限站内爬虫」区域勾选"启用多级页面监测"，并配置：</p>
+<table>
+  <thead><tr><th>参数</th><th>含义与建议</th></tr></thead>
+  <tbody>
+    <tr><td>最大层级</td><td>0 = 仅入口页；1 = 入口页 + 一跳；最大 5。建议从 1 或 2 开始。</td></tr>
+    <tr><td>最大页面数</td><td>单站上限，受系统设置中的"单站页面数硬上限"（默认 50）约束。</td></tr>
+    <tr><td>请求间隔（毫秒）</td><td>默认 300ms，降低对被测站点的压力。</td></tr>
+    <tr><td>遵守 robots.txt</td><td>默认开启；Disallow 路径不会被抓取。</td></tr>
+  </tbody>
+</table>
+<p>爬虫只跟随同主域或"外链白名单域名"中的链接，自动跳过图片、脚本、文档、压缩包等非 HTML 资源。
+每个页面独立建立内容基线、独立产生告警；检测记录中会显示页面路径与层级，告警消息也会带上页面路径。
+在「站点详情 → 查看逐页基线」可查看每个页面的基线摘要与更新时间。</p>
+
+<h3 id="vulnscan">5.2 Web 漏洞探测（可选）</h3>
+<div class="danger">
+  <b>请先阅读：</b>该功能仅做被动指纹识别（响应头、HTML meta、脚本路径）与已知漏洞库范围匹配，
+  <b>不发送任何攻击载荷、不做注入、不做口令爆破</b>。检测结果仅供研判，处置前请人工复核。
+</div>
+<p>启用需要两个条件同时满足：</p>
+<ol>
+  <li>平台管理员在「系统设置」中把 <code>vuln_scan_enabled</code> 设为 <code>true</code>；</li>
+  <li>站点表单中勾选"Web 漏洞探测（需全局开关）"。</li>
+</ol>
+<p>探测结果包含三类信息：识别到的组件与版本（如 nginx、PHP、jQuery、WordPress）、命中的已知漏洞规则（含 CVE 编号与参考链接）、
+被动配置风险（CORS 通配符、错误页信息泄露、目录列表、Cookie 未标记 Secure）。</p>
+
+<h2 id="results">6. 检测记录</h2>
+<p>展示每一次检查项的明细。表格列：时间、站点、页面/层级、检查项、结果、响应码与耗时、标题/摘要。</p>
+<ul>
+  <li><b>筛选</b>：按站点、检查项、页面路径过滤。爬虫模式下可按路径关键字定位某个子页。</li>
+  <li><b>详情</b>：查看原始 JSON 明细，包括 URL、跳转次数、相似度、命中规则、指纹等。</li>
+  <li><b>检查项类型</b>：可用性、内容安全、SSL 证书、域名解析、端口状态、安全基线、敏感路径、页面发现、漏洞探测。</li>
+</ul>
+<div class="note"><b>DNS 与 CDN：</b>域名解析与基线不一致时，普通站点报严重告警；若站点 CNAME 指向 CDN（如云加速域名），A 记录的少量节点上下线只报警告，仅在 CNAME/NS 变化或 A 记录整体换网段（无保留节点）时才报严重。解析回到基线后，对应的历史告警会自动关闭并生成一条恢复记录。</div>
+
+<h2 id="events">7. 告警中心</h2>
+<p>告警由检查项异常自动生成，支持分级与去重。</p>
+<ul>
+  <li><b>状态</b>：待处理（open）、已确认（acked）、已关闭（resolved）。</li>
+  <li><b>级别</b>：严重、警告、提示、恢复。恢复事件在问题消失后自动生成。</li>
+  <li><b>筛选</b>：可按<b>站点</b>、状态、级别组合筛选；「导出 CSV」会沿用当前筛选条件，只导出筛选后的事件。</li>
+  <li><b>批量操作</b>：每行和表头均有复选框，支持「全选本页」；勾选后可用工具栏的<b>批量确认 / 批量关闭 / 批量重发</b>（关闭前会二次确认）。单次最多处理 200 条，平台管理员可跨租户操作，租户管理员仅能处理本租户告警。</li>
+  <li><b>操作</b>：确认、关闭、重发通知（走一遍已配置渠道）、查看详情、导出 CSV。</li>
+</ul>
+<p>同类告警在去重窗口内不会重复推送；爬虫模式下不同页面的同类事件互不合并。
+证书风险、安全基线等长期存在的问题使用 24 小时抑制窗口，避免刷屏。</p>
+
+<h2 id="channels">8. 通知渠道</h2>
+<p>支持邮件（SMTP）、企业微信、钉钉、飞书、通用 Webhook。新建渠道后务必点击「测试」验证连通性。</p>
+<ul>
+  <li><b>最低推送级别</b>：仅严重 / 警告及以上 / 全部（含提示）。</li>
+  <li><b>密钥显示</b>：密码与加签密钥显示为 <code>******</code> 时表示保持不变。</li>
+  <li><b>租户隔离</b>：租户告警只会推送给该租户自己的渠道。</li>
+</ul>
+
+<h2 id="reports">9. 统计报表</h2>
+<h3>9.1 综合分析报告</h3>
+<p>「统计报表」页顶部的<b>综合分析报告</b>按所选时间段聚合监测数据，逐项分析每个监测模块，并给出整体结论。</p>
+<ul>
+  <li><b>时间段选择</b>：支持<span class="tag t-blue">月度</span>、<span class="tag t-blue">季度</span>、<span class="tag t-blue">年度</span>，以及"上月 / 上季度 / 上年"快捷项；选择「自定义区间」后填写起止日期，区间最长 10 年。选择年份后再指定月份或季度即可定位到具体周期。</li>
+  <li><b>逐模块分析</b>：依次分析可用性、内容安全、SSL 证书、域名解析、端口状态、安全基线、敏感路径、页面发现、漏洞探测，给出检查次数、正常/异常数、通过率、平均响应、关联告警数与中文结论；通过率偏低时附带处置建议。</li>
+  <li><b>整体总结</b>：汇总检查总次数、整体通过率、告警与严重告警数、覆盖站点数，并自动列出通过率最低的 3 个模块作为优先关注项。</li>
+  <li><b>报告输出</b>：点击「导出 HTML 报告」下载独立 HTML 文件，内含整体总结、各模块分析、站点运行情况与重点告警四部分；浏览器直接打印即可另存为 PDF。下方"单日明细"仍可导出日报 CSV 与告警 CSV（含 UTF-8 BOM，Excel 可直接打开）。</li>
+</ul>
+<div class="note">报告严格遵循租户隔离：租户管理员与成员只看到本租户数据，平台管理员可查看全部租户汇总。</div>
+<h3>9.2 日报与数据导出</h3>
+<ul>
+  <li><b>7 日趋势</b>：每日检测数、正常数与可用率、平均延迟。</li>
+  <li><b>日报</b>：按日期汇总每个站点的检测次数、正常次数、可用率、平均响应，以及当日事件。</li>
+  <li><b>导出</b>：日报 CSV、告警 CSV，含 UTF-8 BOM，可直接用 Excel 打开。</li>
+</ul>
+
+<h2 id="settings">10. 系统设置</h2>
+<p>设置分全局与租户两级：平台管理员看到的是全局值；租户管理员/成员修改的是本租户覆盖值，不影响其他租户。</p>
+<table>
+  <thead><tr><th>分组</th><th>主要配置项</th></tr></thead>
+  <tbody>
+    <tr><td>监测策略</td><td>默认超时、连续失败告警阈值、页面篡改相似度阈值、证书到期预警天数、并发线程数、探测 User-Agent、TLS 校验。</td></tr>
+    <tr><td>敏感路径</td><td><code>check_sensitive_paths</code> 为全局开关；必须在站点上也勾选才会执行。</td></tr>
+    <tr><td>漏洞探测</td><td><code>vuln_scan_enabled</code> 全局开关、漏洞库自动更新开关与更新周期（小时）。</td></tr>
+    <tr><td>爬虫默认值</td><td>新建站点默认启停/层级/页面数/请求间隔，以及单站页面数硬上限。</td></tr>
+    <tr><td>告警与数据</td><td>同类告警去重窗口（分钟）、检测记录保留天数、是否发送恢复通知、控制台地址 base_url。</td></tr>
+    <tr><td>词库与清单</td><td>全局敏感词、暗链关键词、自定义 DNS 服务器、要求的安全响应头、敏感路径清单（均每行一条）。</td></tr>
+  </tbody>
+</table>
+
+<h2 id="tenants">11. 租户管理 <span class="tag t-blue">管理员</span></h2>
+<ol class="steps">
+  <li>进入「租户管理」，点击「+ 新建租户」，填写名称、英文标识（slug）、联系人、站点数量上限。</li>
+  <li>点击该租户的「账号」按钮，创建租户管理员或普通成员账号。</li>
+  <li>把账号交给租户，租户用自己的账号登录，只能看到本租户的数据。</li>
+</ol>
+<p>停用租户会立即让该租户所有令牌失效；删除租户前必须先删除其下全部站点与账号。默认租户（ID 1）不可停用或删除，历史数据都归属它。</p>
+
+<h2 id="vulnlib">12. 漏洞库</h2>
+<ul>
+  <li><b>规则库状态</b>：规则总数、来源分布（builtin / osv）、跟踪组件、最近更新时间、自动更新周期。</li>
+  <li><b>手动更新</b>：平台管理员点击「立即从官方源更新」，从 OSV 官方 API 拉取并合并规则。</li>
+  <li><b>最近探测结果</b>：按站点展示指纹、命中规则与被动风险，可按租户隔离查看。</li>
+  <li><b>规则样例</b>：可查看组件、CVE 编号、级别、标题与来源。</li>
+</ul>
+<p>worker 默认每 24 小时自动更新一次规则库（启动后延迟 5 分钟执行第一次），更新失败不会影响监测任务。</p>
+
+<h2 id="accounts">13. 账号与审计 <span class="tag t-blue">管理员 / 租户管理员</span></h2>
+<ul>
+  <li><b>账号管理</b>：新增账号、修改初始密码、删除账号。平台管理员可创建任意角色；租户管理员只能创建本租户的租户管理员或普通成员。左侧导航对租户管理员显示为「账号管理」。</li>
+  <li><b>审计日志（仅平台管理员）</b>：记录登录、建站、改站、删站、告警处理、设置修改、渠道变更、租户操作等管理行为，含操作人与来源 IP。租户管理员和普通成员均不可见，直接调用接口返回 403。</li>
+  <li><b>普通成员</b>无法查看或调用账号管理接口（返回 403）。</li>
+</ul>
+
+<h2 id="ops">14. 部署与运维</h2>
+<h3>14.1 常用命令（在目标机执行）</h3>
+<pre><code>cd ~/websentry
+bash deploy.sh status     # 查看容器状态
+bash deploy.sh logs       # 查看日志
+bash deploy.sh restart    # 重启服务
+bash deploy.sh stop       # 停止服务
+bash deploy.sh start      # 启动服务
+bash deploy.sh rebuild    # 重新构建镜像并升级</code></pre>
+<p>由于 kali 用户不在 docker 组，直接执行 <code>docker ps</code> 会提示权限不足；请使用上面的脚本，或先执行
+<code>sudo usermod -aG docker kali</code> 后重新登录。</p>
+<h3>14.2 数据与升级</h3>
+<ul>
+  <li>所有数据保存在 Docker 卷 <code>websentry-data</code> 中；<code>docker compose down -v</code> 会清空数据，请慎用。</li>
+  <li>升级时只需替换代码包并执行 <code>bash deploy.sh rebuild</code>；数据库会自动补列并迁移历史数据到默认租户。</li>
+  <li>管理员初始口令只在首次生成，完整值保存在 <code>~/websentry/.env</code>（权限 600）。</li>
+</ul>
+<h3>14.3 服务地址</h3>
+<table>
+  <thead><tr><th>入口</th><th>地址 / 用途</th></tr></thead>
+  <tbody>
+    <tr><td>控制台</td><td><code>http://192.168.0.110:8080</code></td></tr>
+    <tr><td>健康检查</td><td><code>http://192.168.0.110:8080/api/health</code>（含 worker 心跳时间）</td></tr>
+    <tr><td>API 文档</td><td><code>http://192.168.0.110:8080/api/docs</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="faq">15. 常见问题</h2>
+<h3>Q1：点击"详情"没有反应？</h3>
+<p>已修复（前端把字符串 id 转成数字并增加接口兜底）。若仍异常，请强制刷新浏览器缓存（Ctrl+F5）。</p>
+<h3>Q2：敏感文件暴露怎么开启？</h3>
+<p>需要两个开关同时打开：系统设置中 <code>check_sensitive_paths = true</code>，且站点表单中勾选"敏感文件暴露"。只开一个不会执行。</p>
+<h3>Q3：能监测几级页面？</h3>
+<p>默认只监测入口页。开启受限爬虫后，最大层级可配置为 0–5，最大页面数受全局硬上限（默认 50）约束；只会抓取同站 HTML 页面。</p>
+<h3>Q4：为什么有些站点显示 403 或超时？</h3>
+<p>检查目标站点的访问控制、防火墙、证书（HTTPS 时）与网络可达性；同时确认平台设置中的 <code>verify_tls</code>、超时时间与期望状态码是否匹配。</p>
+<h3>Q5：告警太多怎么办？</h3>
+<p>调大"同类告警去重窗口"、提高"连续失败告警阈值"、调整证书预警天数，并在站点中关闭不需要的检查项。</p>
+<h3>Q6：租户账号能看到审计日志吗？</h3>
+<p>不能。审计日志仅平台管理员可见，租户管理员和普通成员直接调用接口都会返回 403。普通成员连账号管理入口也看不到；如需管理本租户账号，请联系租户管理员。</p>
+<h3>Q7：漏洞探测会不会攻击我的网站？</h3>
+<p>不会。它只读取已经获取到的响应头和页面内容做指纹识别，再与本地漏洞库范围比对，不发送任何攻击载荷。</p>
+
+<h2 id="appendix">16. 附录：检查项与等级说明</h2>
+<table>
+  <thead><tr><th>检查项</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>availability</td><td>HTTP 状态码、响应时间、跳转、关键字；连续失败达到阈值才告警。</td></tr>
+    <tr><td>content</td><td>与页面基线相似度比对，以及暗链、挂马特征、敏感词。</td></tr>
+    <tr><td>tls</td><td>证书到期天数、域名匹配、TLS 版本与颁发者。</td></tr>
+    <tr><td>dns</td><td>A/AAAA/CNAME/NS/MX 解析结果与基线变化。</td></tr>
+    <tr><td>ports</td><td>站点配置端口的开放/关闭状态变化。</td></tr>
+    <tr><td>headers</td><td>安全响应头缺失、Server/X-Powered-By 版本泄露、Cookie 属性、明文 HTTP。</td></tr>
+    <tr><td>sensitive_paths</td><td>对常见敏感路径做 HEAD 只读探测（双开关）。</td></tr>
+    <tr><td>crawl</td><td>页面发现摘要：发现数量、深度、跳过统计与是否截断。</td></tr>
+    <tr><td>vuln</td><td>组件指纹、命中漏洞规则、被动配置风险（双开关）。</td></tr>
+  </tbody>
+</table>
+<p>结果状态：<span class="tag t-green">ok 正常</span>
+<span class="tag t-orange">warning 警告</span>
+<span class="tag t-red">error / critical 严重</span>
+<span class="tag t-gray">unknown 未检测</span>。事件等级：critical / warning / info / recovery。</p>
+
+<footer>
+  WebSentry 用户手册 · 基于 v1.0.0 线上版本整理 · 最后更新：2026-11-16<br>
+  本平台仅用于已授权资产的合规监测，使用者应遵守适用的法律法规与授权范围。
+</footer>
+</main>
+</div>
+</body>
+</html>
